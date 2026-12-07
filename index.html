@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -55,8 +54,8 @@ table .total-row td{font-weight:700;background:#e8eaf6!important;border-top:2px 
 </head>
 <body>
 <header class="header">
-<h1>💰 DA Merger & Fitment Comparison</h1>
-<p class="subtitle">Present vs DA Merger vs Fitment Factor – with Tax & Inflation</p>
+<h1>💰 8th CPC & DA Merger </h1>
+<p class="subtitle">Present vs DA Merger vs 8th CPC – with Tax & Inflation</p>
 </header>
 
 <div class="container">
@@ -85,7 +84,7 @@ table .total-row td{font-weight:700;background:#e8eaf6!important;border-top:2px 
 <div class="input-group"><span>×</span><input type="number" id="fitmentFactor" value="1.62" step="0.01" min="1.0" max="3.0"></div></div>
 <div class="form-group"><label>HRA % – Present (7th CPC)</label>
 <div class="input-group"><input type="number" id="presentHra" value="30" min="0" max="100" step="0.5"><span>%</span></div></div>
-<div class="form-group"><label>HRA %  DA Merger case </label>
+<div class="form-group"><label>HRA %  DA Merger case</label>
 <div class="input-group"><input type="number" id="mergerHra" value="30" min="0" max="100" step="0.5"><span>%</span></div></div>
 <div class="form-group"><label>HRA % – 8th CPC</label>
 <div class="input-group"><input type="number" id="fitmentHra" value="24" min="0" max="100" step="0.5"><span>%</span></div></div>
@@ -101,6 +100,7 @@ table .total-row td{font-weight:700;background:#e8eaf6!important;border-top:2px 
 </div>
 </div>
 
+<div id="staleNote" class="notice no-print" style="display:none;">✏️ Inputs changed – press <strong>Calculate</strong> (or Enter) to update the results below.</div>
 <div id="resultsSection"></div>
 
 <div style="text-align:center;padding:1.5rem 0;color:#616161;font-size:.8rem;">
@@ -203,6 +203,7 @@ function calculateAll(){
   box.innerHTML=html;
   window.scrollTo(0,y);
   box.style.minHeight='';
+  document.getElementById('staleNote').style.display='none';
 }
 
 function updateBasicPayFromLevel(){
@@ -219,11 +220,13 @@ function resetAll(){
 }
 
 document.addEventListener('DOMContentLoaded',()=>{
-  document.getElementById('payLevel').addEventListener('change',()=>{updateBasicPayFromLevel();calculateAll();});
-  document.getElementById('daOnTa').addEventListener('click',function(){this.classList.toggle('active');calculateAll();});
-  document.querySelectorAll('input').forEach(i=>i.addEventListener('input',()=>{
-    clearTimeout(window._t);window._t=setTimeout(calculateAll,400);
-  }));
+  const markStale=()=>{document.getElementById('staleNote').style.display='block';};
+  document.getElementById('payLevel').addEventListener('change',()=>{updateBasicPayFromLevel();markStale();});
+  document.getElementById('daOnTa').addEventListener('click',function(){this.classList.toggle('active');markStale();});
+  document.querySelectorAll('input').forEach(i=>{
+    i.addEventListener('input',markStale);
+    i.addEventListener('keydown',e=>{if(e.key==='Enter')calculateAll();});
+  });
   updateBasicPayFromLevel();
   calculateAll();
 });
