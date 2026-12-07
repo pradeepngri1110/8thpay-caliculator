@@ -1,447 +1,225 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>DA Merger & Fitment Comparison – Tax Slabs & Inflation</title>
-    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
-    <style>
-        :root {
-            --primary: #1a237e;
-            --primary-light: #3949ab;
-            --accent: #ff6f00;
-            --success: #2e7d32;
-            --danger: #c62828;
-            --warning: #f9a825;
-            --bg: #f0f2f5;
-            --card-bg: #ffffff;
-            --text: #212121;
-            --border: #e0e0e0;
-            --shadow: 0 4px 20px rgba(0,0,0,0.08);
-            --radius: 16px;
-            --radius-sm: 8px;
-            --font: 'Segoe UI', system-ui, sans-serif;
-        }
-        * { margin: 0; padding: 0; box-sizing: border-box; }
-        body { font-family: var(--font); background: var(--bg); color: var(--text); line-height: 1.6; min-height: 100vh; }
-        .header { background: linear-gradient(135deg, #0d1445, #1a237e 40%, #3949ab); color: #fff; padding: 2rem 1.5rem 3.5rem; text-align: center; position: relative; }
-        .header::after { content: ''; position: absolute; bottom: 0; left: 0; right: 0; height: 50px; background: var(--bg); border-radius: 50% 50% 0 0 / 100% 100% 0 0; }
-        .header h1 { font-size: 2.2rem; font-weight: 800; margin-bottom: 0.4rem; }
-        .header .subtitle { font-size: 1.05rem; opacity: 0.9; }
-        .container { max-width: 1200px; margin: -2rem auto 2rem; padding: 0 1rem; position: relative; z-index: 1; }
-        .card { background: var(--card-bg); border-radius: var(--radius); box-shadow: var(--shadow); padding: 1.8rem; margin-bottom: 1.5rem; border: 1px solid rgba(0,0,0,0.04); }
-        .card-title { font-size: 1.25rem; font-weight: 700; color: var(--primary); margin-bottom: 1.2rem; display: flex; align-items: center; gap: 0.6rem; }
-        .card-title .icon { width: 36px; height: 36px; border-radius: 50%; background: var(--primary); color: #fff; display: flex; align-items: center; justify-content: center; font-size: 1rem; flex-shrink: 0; }
-        .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem; }
-        .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1rem; }
-        .grid-3-cols { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1rem; }
-        @media (max-width: 900px) { .grid-2 { grid-template-columns: 1fr; } .grid-3 { grid-template-columns: 1fr 1fr; } .grid-3-cols { grid-template-columns: 1fr; } }
-        @media (max-width: 600px) { .grid-3 { grid-template-columns: 1fr; } .card { padding: 1.2rem; } }
-        .form-group { margin-bottom: 1.1rem; }
-        .form-group label { display: block; font-weight: 600; font-size: 0.85rem; color: #616161; margin-bottom: 0.3rem; }
-        .form-group input, .form-group select { width: 100%; padding: 0.7rem 1rem; border: 2px solid var(--border); border-radius: var(--radius-sm); font-size: 0.95rem; font-family: var(--font); background: #fafafa; transition: all 0.3s; }
-        .form-group input:focus, .form-group select:focus { outline: none; border-color: var(--primary-light); background: #fff; box-shadow: 0 0 0 3px rgba(26,35,126,0.1); }
-        .form-group select { cursor: pointer; appearance: none; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'%3E%3Cpath fill='%23616161' d='M6 8L1 3h10z'/%3E%3C/svg%3E"); background-repeat: no-repeat; background-position: right 12px center; padding-right: 35px; }
-        .form-group .input-group { display: flex; align-items: center; border: 2px solid var(--border); border-radius: var(--radius-sm); background: #fafafa; }
-        .form-group .input-group:focus-within { border-color: var(--primary-light); background: #fff; box-shadow: 0 0 0 3px rgba(26,35,126,0.1); }
-        .form-group .input-group span { padding: 0.7rem 0.9rem; font-weight: 700; color: var(--primary); border-right: 1px solid var(--border); }
-        .form-group .input-group input { border: none; background: transparent; border-radius: 0; padding: 0.7rem 1rem; flex: 1; }
-        .form-group .input-group input:focus { box-shadow: none; border: none; }
-        .btn { display: inline-flex; align-items: center; gap: 0.5rem; padding: 0.7rem 1.5rem; border-radius: var(--radius-sm); font-weight: 600; font-size: 0.9rem; border: none; cursor: pointer; transition: all 0.3s; font-family: var(--font); }
-        .btn-primary { background: var(--primary); color: #fff; } .btn-primary:hover { background: #0d1445; transform: translateY(-1px); }
-        .btn-outline { background: transparent; color: var(--primary); border: 2px solid var(--primary); } .btn-outline:hover { background: var(--primary); color: #fff; }
-        .result-highlight { background: linear-gradient(135deg, #e8eaf6, #f5f5f5); border-radius: var(--radius-sm); padding: 1.2rem; text-align: center; margin-bottom: 1rem; }
-        .result-highlight .amount { font-size: 2rem; font-weight: 800; color: var(--primary); }
-        .result-highlight .label { font-size: 0.8rem; color: #616161; font-weight: 600; text-transform: uppercase; }
-        .result-highlight.success .amount { color: var(--success); }
-        .table-wrapper { overflow-x: auto; margin: 1rem 0; }
-        table { width: 100%; border-collapse: collapse; font-size: 0.9rem; }
-        table th { background: var(--primary); color: #fff; padding: 0.7rem 1rem; text-align: left; font-weight: 600; font-size: 0.8rem; text-transform: uppercase; }
-        table td { padding: 0.7rem 1rem; border-bottom: 1px solid #f0f0f0; }
-        table tr:nth-child(even) td { background: #fafafa; }
-        table .total-row td { font-weight: 700; background: #e8eaf6 !important; border-top: 2px solid var(--primary); color: var(--primary); }
-        .text-right { text-align: right !important; font-weight: 600; }
-        .text-success { color: var(--success) !important; }
-        .text-danger { color: var(--danger) !important; }
-        .notice { background: #fff8e1; border-left: 4px solid var(--warning); padding: 0.8rem 1rem; border-radius: 0 8px 8px 0; font-size: 0.8rem; color: #6d4c00; margin: 0.8rem 0; }
-        .toggle-wrap { display: flex; align-items: center; gap: 0.8rem; cursor: pointer; }
-        .toggle { position: relative; width: 48px; height: 26px; background: #ccc; border-radius: 50px; transition: all 0.3s; }
-        .toggle.active { background: var(--primary); }
-        .toggle::after { content: ''; position: absolute; width: 22px; height: 22px; background: #fff; border-radius: 50%; top: 2px; left: 2px; transition: all 0.3s; }
-        .toggle.active::after { left: 24px; }
-        .chart-container { position: relative; max-width: 100%; margin: 1rem auto; }
-        .tax-column { background: #f9f9f9; border-radius: 8px; padding: 1rem; }
-        .tax-column h4 { margin-bottom: 0.5rem; color: var(--primary); }
-        @media print { .header { background: var(--primary) !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; } .card { box-shadow: none; border: 1px solid #ddd; } .no-print { display: none !important; } .container { margin: 0; padding: 1rem; } .btn, .toggle-wrap { display: none !important; } }
-    </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>DA Merger & Fitment Comparison – Tax & Inflation</title>
+<style>
+:root{--primary:#1a237e;--primary-light:#3949ab;--success:#2e7d32;--danger:#c62828;--warning:#f9a825;--bg:#f0f2f5;--card-bg:#fff;--text:#212121;--border:#e0e0e0;--shadow:0 4px 20px rgba(0,0,0,.08);--radius:16px;--radius-sm:8px;--font:'Segoe UI',system-ui,sans-serif}
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:var(--font);background:var(--bg);color:var(--text);line-height:1.6;min-height:100vh}
+.header{background:linear-gradient(135deg,#0d1445,#1a237e 40%,#3949ab);color:#fff;padding:2rem 1.5rem 3.5rem;text-align:center;position:relative}
+.header::after{content:'';position:absolute;bottom:0;left:0;right:0;height:50px;background:var(--bg);border-radius:50% 50% 0 0/100% 100% 0 0}
+.header h1{font-size:2.2rem;font-weight:800;margin-bottom:.4rem}
+.header .subtitle{font-size:1.05rem;opacity:.9}
+.container{max-width:1200px;margin:-2rem auto 2rem;padding:0 1rem;position:relative;z-index:1}
+.card{background:var(--card-bg);border-radius:var(--radius);box-shadow:var(--shadow);padding:1.8rem;margin-bottom:1.5rem;border:1px solid rgba(0,0,0,.04)}
+.card-title{font-size:1.25rem;font-weight:700;color:var(--primary);margin-bottom:1.2rem;display:flex;align-items:center;gap:.6rem}
+.card-title .icon{width:36px;height:36px;border-radius:50%;background:var(--primary);color:#fff;display:flex;align-items:center;justify-content:center;font-size:1rem;flex-shrink:0}
+.grid-2{display:grid;grid-template-columns:1fr 1fr;gap:1.5rem}
+.grid-3-cols{display:grid;grid-template-columns:repeat(3,1fr);gap:1rem}
+@media(max-width:900px){.grid-2{grid-template-columns:1fr}.grid-3-cols{grid-template-columns:1fr}}
+@media(max-width:600px){.card{padding:1.2rem}}
+.form-group{margin-bottom:1.1rem}
+.form-group label{display:block;font-weight:600;font-size:.85rem;color:#616161;margin-bottom:.3rem}
+.form-group select{width:100%;padding:.7rem 1rem;border:2px solid var(--border);border-radius:var(--radius-sm);font-size:.95rem;font-family:var(--font);background:#fafafa;cursor:pointer}
+.form-group .input-group{display:flex;align-items:center;border:2px solid var(--border);border-radius:var(--radius-sm);background:#fafafa}
+.form-group .input-group:focus-within{border-color:var(--primary-light);background:#fff;box-shadow:0 0 0 3px rgba(26,35,126,.1)}
+.form-group .input-group span{padding:.7rem .9rem;font-weight:700;color:var(--primary);border-right:1px solid var(--border)}
+.form-group .input-group input{border:none;background:transparent;padding:.7rem 1rem;flex:1;width:100%;font-size:.95rem;font-family:var(--font);outline:none}
+.btn{display:inline-flex;align-items:center;gap:.5rem;padding:.7rem 1.5rem;border-radius:var(--radius-sm);font-weight:600;font-size:.9rem;border:none;cursor:pointer;font-family:var(--font)}
+.btn-primary{background:var(--primary);color:#fff}
+.btn-outline{background:transparent;color:var(--primary);border:2px solid var(--primary)}
+.btn-outline:hover{background:var(--primary);color:#fff}
+.table-wrapper{overflow-x:auto;margin:1rem 0}
+table{width:100%;border-collapse:collapse;font-size:.9rem}
+table th{background:var(--primary);color:#fff;padding:.7rem 1rem;text-align:left;font-weight:600;font-size:.8rem;text-transform:uppercase}
+table td{padding:.7rem 1rem;border-bottom:1px solid #f0f0f0}
+table tr:nth-child(even) td{background:#fafafa}
+table .total-row td{font-weight:700;background:#e8eaf6!important;border-top:2px solid var(--primary);color:var(--primary)}
+.text-right{text-align:right!important;font-weight:600}
+.text-success{color:var(--success)!important}
+.text-danger{color:var(--danger)!important}
+.notice{background:#fff8e1;border-left:4px solid var(--warning);padding:.8rem 1rem;border-radius:0 8px 8px 0;font-size:.8rem;color:#6d4c00;margin:.8rem 0}
+.toggle-wrap{display:flex;align-items:center;gap:.8rem;cursor:pointer}
+.toggle{position:relative;width:48px;height:26px;background:#ccc;border-radius:50px;transition:all .3s}
+.toggle.active{background:var(--primary)}
+.toggle::after{content:'';position:absolute;width:22px;height:22px;background:#fff;border-radius:50%;top:2px;left:2px;transition:all .3s}
+.toggle.active::after{left:24px}
+.tax-column{background:#f9f9f9;border-radius:8px;padding:1rem}
+.tax-column h4{margin-bottom:.5rem;color:var(--primary)}
+@media print{.header{background:var(--primary)!important;-webkit-print-color-adjust:exact;print-color-adjust:exact}.card{box-shadow:none;border:1px solid #ddd}.no-print{display:none!important}.container{margin:0;padding:1rem}}
+</style>
 </head>
 <body>
-    <header class="header">
-        <h1>💰 DA Merger & Fitment Comparison</h1>
-        <p class="subtitle">Present vs DA Merger vs Fitment Factor – with Tax Slabs & Inflation</p>
-    </header>
+<header class="header">
+<h1>💰 DA Merger & Fitment Comparison</h1>
+<p class="subtitle">Present vs DA Merger vs Fitment Factor – with Tax & Inflation</p>
+</header>
 
-    <div class="container">
-        <!-- INPUT CARD -->
-        <div class="card no-print">
-            <div class="card-title"><span class="icon">📋</span> Input Parameters</div>
-            <div class="grid-2">
-                <div>
-                    <div class="form-group">
-                        <label>7th CPC Pay Level</label>
-                        <select id="payLevel">
-                            <option value="1">Level 1 – ₹18,000</option>
-                            <option value="2">Level 2 – ₹19,900</option>
-                            <option value="3">Level 3 – ₹21,700</option>
-                            <option value="4">Level 4 – ₹25,500</option>
-                            <option value="5">Level 5 – ₹29,200</option>
-                            <option value="6">Level 6 – ₹35,400</option>
-                            <option value="7">Level 7 – ₹44,900</option>
-                            <option value="8">Level 8 – ₹47,600</option>
-                            <option value="9">Level 9 – ₹53,100</option>
-                            <option value="10" selected>Level 10 – ₹56,100</option>
-                            <option value="11">Level 11 – ₹67,700</option>
-                            <option value="12">Level 12 – ₹78,800</option>
-                            <option value="13">Level 13 – ₹1,23,100</option>
-                            <option value="13A">Level 13A – ₹1,31,400</option>
-                            <option value="14">Level 14 – ₹1,44,200</option>
-                            <option value="15">Level 15 – ₹1,82,200</option>
-                            <option value="16">Level 16 – ₹2,05,400</option>
-                            <option value="17">Level 17 – ₹2,25,000</option>
-                            <option value="18">Level 18 – ₹2,50,000</option>
-                        </select>
-                    </div>
-                    <div class="form-group">
-                        <label>Basic Pay (₹)</label>
-                        <div class="input-group"><span>₹</span><input type="number" id="basicPay" value="56100" min="10000" step="100"></div>
-                        <div style="font-size:0.75rem;color:#616161;margin-top:0.2rem;">Auto-filled from level, but editable</div>
-                    </div>
-                    <div class="form-group">
-                        <label>Dearness Allowance (DA) Rate (%)</label>
-                        <div class="input-group"><input type="number" id="daRate" value="62" min="0" max="100" step="0.5"><span>%</span></div>
-                    </div>
-                    <div class="form-group">
-                        <label>Transport Allowance (₹/month)</label>
-                        <div class="input-group"><span>₹</span><input type="number" id="taAmount" value="7200" min="0" step="100"></div>
-                    </div>
-                    <div class="form-group">
-                        <label>DA on Transport Allowance</label>
-                        <div class="toggle-wrap" id="daOnTaToggle">
-                            <div class="toggle active" id="daOnTa"></div>
-                            <span style="font-size:0.85rem;font-weight:600;">Apply DA% on TA</span>
-                        </div>
-                    </div>
-                    <div class="form-group">
-                        <label>Other Allowances (₹/month)</label>
-                        <div class="input-group"><span>₹</span><input type="number" id="otherAllowance" value="0" min="0" step="100"></div>
-                    </div>
-                </div>
-                <div>
-                    <div class="form-group">
-                        <label>Fitment Factor (for Fitment scenario)</label>
-                        <div class="input-group"><span>×</span><input type="number" id="fitmentFactor" value="1.62" step="0.01" min="1.0" max="3.0"></div>
-                    </div>
-                    <div class="form-group">
-                        <label>HRA % – Present (7th CPC)</label>
-                        <div class="input-group"><input type="number" id="presentHra" value="27" min="0" max="100" step="0.5"><span>%</span></div>
-                    </div>
-                    <div class="form-group">
-                        <label>HRA % – DA Merger (DA = 0)</label>
-                        <div class="input-group"><input type="number" id="mergerHra" value="24" min="0" max="100" step="0.5"><span>%</span></div>
-                    </div>
-                    <div class="form-group">
-                        <label>HRA % – Fitment (DA = 0)</label>
-                        <div class="input-group"><input type="number" id="fitmentHra" value="24" min="0" max="100" step="0.5"><span>%</span></div>
-                    </div>
-                    <div class="form-group">
-                        <label>Inflation Rate (%)</label>
-                        <div class="input-group"><input type="number" id="inflationRate" value="5" min="0" max="20" step="0.1"><span>%</span></div>
-                        <div style="font-size:0.75rem;color:#616161;margin-top:0.2rem;">Used to compute real (inflation-adjusted) wages</div>
-                    </div>
-                </div>
-            </div>
-            <div style="display:flex;gap:0.8rem;flex-wrap:wrap;margin-top:0.5rem;">
-                <button class="btn btn-primary" onclick="calculateAll()">📊 Calculate</button>
-                <button class="btn btn-outline" onclick="printResult()">🖨️ Print</button>
-                <button class="btn btn-outline" onclick="resetAll()">🔄 Reset</button>
-            </div>
-        </div>
+<div class="container">
+<div class="card no-print">
+<div class="card-title"><span class="icon">📋</span> Input Parameters</div>
+<div class="grid-2">
+<div>
+<div class="form-group"><label>7th CPC Pay Level</label>
+<select id="payLevel">
+<option value="1">Level 1 – ₹18,000</option><option value="2">Level 2 – ₹19,900</option><option value="3">Level 3 – ₹21,700</option><option value="4">Level 4 – ₹25,500</option><option value="5">Level 5 – ₹29,200</option><option value="6">Level 6 – ₹35,400</option><option value="7">Level 7 – ₹44,900</option><option value="8">Level 8 – ₹47,600</option><option value="9">Level 9 – ₹53,100</option><option value="10" selected>Level 10 – ₹56,100</option><option value="11">Level 11 – ₹67,700</option><option value="12">Level 12 – ₹78,800</option><option value="13">Level 13 – ₹1,23,100</option><option value="13A">Level 13A – ₹1,31,400</option><option value="14">Level 14 – ₹1,44,200</option><option value="15">Level 15 – ₹1,82,200</option><option value="16">Level 16 – ₹2,05,400</option><option value="17">Level 17 – ₹2,25,000</option><option value="18">Level 18 – ₹2,50,000</option>
+</select></div>
+<div class="form-group"><label>Basic Pay (₹)</label>
+<div class="input-group"><span>₹</span><input type="number" id="basicPay" value="56100" min="10000" step="100"></div>
+<div style="font-size:.75rem;color:#616161;margin-top:.2rem;">Auto-filled from level, but editable</div></div>
+<div class="form-group"><label>Dearness Allowance (DA) Rate (%)</label>
+<div class="input-group"><input type="number" id="daRate" value="62" min="0" max="100" step="0.5"><span>%</span></div></div>
+<div class="form-group"><label>Transport Allowance (₹/month)</label>
+<div class="input-group"><span>₹</span><input type="number" id="taAmount" value="7200" min="0" step="100"></div></div>
+<div class="form-group"><label>DA on Transport Allowance</label>
+<div class="toggle-wrap"><div class="toggle active" id="daOnTa"></div><span style="font-size:.85rem;font-weight:600;">Apply DA% on TA</span></div></div>
+<div class="form-group"><label>Other Allowances (₹/month)</label>
+<div class="input-group"><span>₹</span><input type="number" id="otherAllowance" value="0" min="0" step="100"></div></div>
+</div>
+<div>
+<div class="form-group"><label>Fitment Factor (for Fitment scenario)</label>
+<div class="input-group"><span>×</span><input type="number" id="fitmentFactor" value="1.62" step="0.01" min="1.0" max="3.0"></div></div>
+<div class="form-group"><label>HRA % – Present (7th CPC)</label>
+<div class="input-group"><input type="number" id="presentHra" value="27" min="0" max="100" step="0.5"><span>%</span></div></div>
+<div class="form-group"><label>HRA % ( DA Merger )</label>
+<div class="input-group"><input type="number" id="mergerHra" value="24" min="0" max="100" step="0.5"><span>%</span></div></div>
+<div class="form-group"><label>HRA % – 8th CPC</label>
+<div class="input-group"><input type="number" id="fitmentHra" value="24" min="0" max="100" step="0.5"><span>%</span></div></div>
+<div class="form-group"><label>Inflation Rate (%)</label>
+<div class="input-group"><input type="number" id="inflationRate" value="5" min="0" max="20" step="0.1"><span>%</span></div>
+<div style="font-size:.75rem;color:#616161;margin-top:.2rem;">Used to compute real (inflation-adjusted) wages</div></div>
+</div>
+</div>
+<div style="display:flex;gap:.8rem;flex-wrap:wrap;margin-top:.5rem;">
+<button class="btn btn-primary" onclick="calculateAll()">📊 Calculate</button>
+<button class="btn btn-outline" onclick="window.print()">🖨️ Print</button>
+<button class="btn btn-outline" onclick="resetAll()">🔄 Reset</button>
+</div>
+</div>
 
-        <!-- RESULTS -->
-        <div id="resultsSection"></div>
+<div id="resultsSection"></div>
 
-        <!-- CHART -->
-        <div class="card" id="chartCard" style="display:none;">
-            <div class="card-title"><span class="icon">📊</span> Net Monthly Salary Comparison</div>
-            <div class="chart-container"><canvas id="salaryComparisonChart"></canvas></div>
-        </div>
+<div style="text-align:center;padding:1.5rem 0;color:#616161;font-size:.8rem;">
+<p>⚠️ <strong>Note:</strong> HRA rate for each scenario is taken from the respective input field. For DA Merger and Fitment, DA becomes 0% and HRA typically reverts to 24%. Inflation adjustment is applied to net monthly salary.</p>
+</div>
+</div>
 
-        <div style="text-align:center;padding:1.5rem 0;color:#616161;font-size:0.8rem;">
-            <p>⚠️ <strong>Note:</strong> HRA rate for each scenario is taken from the respective input field. For DA Merger and Fitment, DA becomes 0% and HRA typically reverts to 24%. Inflation adjustment is applied to net monthly salary.</p>
-        </div>
-    </div>
+<script>
+const payMatrix={1:18000,2:19900,3:21700,4:25500,5:29200,6:35400,7:44900,8:47600,9:53100,10:56100,11:67700,12:78800,13:123100,'13A':131400,14:144200,15:182200,16:205400,17:225000,18:250000};
+const newStdDeduction=75000;
+const newRegimeSlabs=[{upto:300000,rate:0},{upto:700000,rate:.05},{upto:1000000,rate:.10},{upto:1200000,rate:.15},{upto:1500000,rate:.20},{upto:Infinity,rate:.30}];
+const cessRate=.04;
+const formatINR=a=>'₹'+Math.round(a).toLocaleString('en-IN');
 
-    <script>
-        const payMatrix = {
-            1: { starting: 18000 },
-            2: { starting: 19900 },
-            3: { starting: 21700 },
-            4: { starting: 25500 },
-            5: { starting: 29200 },
-            6: { starting: 35400 },
-            7: { starting: 44900 },
-            8: { starting: 47600 },
-            9: { starting: 53100 },
-            10: { starting: 56100 },
-            11: { starting: 67700 },
-            12: { starting: 78800 },
-            13: { starting: 123100 },
-            '13A': { starting: 131400 },
-            14: { starting: 144200 },
-            15: { starting: 182200 },
-            16: { starting: 205400 },
-            17: { starting: 225000 },
-            18: { starting: 250000 }
-        };
-        const newStdDeduction = 75000;
-        const newRegimeSlabs = [
-            { upto: 300000, rate: 0 },
-            { upto: 700000, rate: 0.05 },
-            { upto: 1000000, rate: 0.10 },
-            { upto: 1200000, rate: 0.15 },
-            { upto: 1500000, rate: 0.20 },
-            { upto: Infinity, rate: 0.30 }
-        ];
-        const cessRate = 0.04;
+function calcTaxWithBreakdown(taxableIncome){
+  let tax=0,remaining=taxableIncome,prevLimit=0;const slabBreakdown=[];
+  for(const slab of newRegimeSlabs){
+    const inSlab=Math.max(0,Math.min(remaining,slab.upto-prevLimit));
+    const t=inSlab*slab.rate;
+    slabBreakdown.push({slab:slab.upto===Infinity?'Above ₹15,00,000':`Up to ₹${slab.upto.toLocaleString('en-IN')}`,rate:(slab.rate*100).toFixed(0)+'%',taxableAmount:inSlab,tax:t});
+    tax+=t;remaining-=inSlab;prevLimit=slab.upto;
+    if(remaining<=0)break;
+  }
+  let rebate=0;
+  if(taxableIncome<=700000){rebate=Math.min(tax,25000);tax-=rebate;}
+  const cess=tax*cessRate;
+  return{tax,cess,totalTax:tax+cess,rebate,slabBreakdown};
+}
 
-        function formatINR(amount) { return '₹' + Math.round(amount).toLocaleString('en-IN'); }
+function calculateScenario(basic,daRate,hraRate,taBase,daOnTA,other){
+  const da=basic*(daRate/100),hra=basic*(hraRate/100);
+  const ta=daOnTA?taBase*(1+daRate/100):taBase;
+  const grossMonthly=basic+da+hra+ta+other,grossAnnual=grossMonthly*12;
+  const taxableIncome=Math.max(0,grossAnnual-newStdDeduction);
+  const taxResult=calcTaxWithBreakdown(taxableIncome);
+  const netMonthly=grossMonthly-taxResult.totalTax/12;
+  return{basic,da,hra,ta,grossMonthly,grossAnnual,taxableIncome,taxResult,netMonthly,netAnnual:netMonthly*12};
+}
 
-        function calcTaxWithBreakdown(taxableIncome) {
-            let tax = 0, remaining = taxableIncome, prevLimit = 0;
-            const slabBreakdown = [];
-            for (let slab of newRegimeSlabs) {
-                const taxableInSlab = Math.max(0, Math.min(remaining, slab.upto - prevLimit));
-                const taxInSlab = taxableInSlab * slab.rate;
-                slabBreakdown.push({
-                    slab: slab.upto === Infinity ? 'Above ₹15,00,000' : `Up to ₹${slab.upto.toLocaleString('en-IN')}`,
-                    rate: (slab.rate * 100).toFixed(0) + '%',
-                    taxableAmount: taxableInSlab,
-                    tax: taxInSlab
-                });
-                tax += taxInSlab;
-                remaining -= taxableInSlab;
-                prevLimit = slab.upto;
-                if (remaining <= 0) break;
-            }
-            let rebate = 0;
-            if (taxableIncome <= 700000) {
-                rebate = Math.min(tax, 25000);
-                tax -= rebate;
-            }
-            const cess = tax * cessRate;
-            const totalTax = tax + cess;
-            return { tax, cess, totalTax, rebate, slabBreakdown };
-        }
+function taxColumn(name,s){
+  const r=s.taxResult;
+  let h=`<div class="tax-column"><h4>${name}</h4><div class="table-wrapper"><table><thead><tr><th>Slab</th><th class="text-right">Rate</th><th class="text-right">Taxable</th><th class="text-right">Tax</th></tr></thead><tbody>`;
+  for(const i of r.slabBreakdown)h+=`<tr><td>${i.slab}</td><td class="text-right">${i.rate}</td><td class="text-right">${formatINR(i.taxableAmount)}</td><td class="text-right">${formatINR(i.tax)}</td></tr>`;
+  h+=`<tr><td>Rebate u/s 87A</td><td class="text-right">—</td><td class="text-right">—</td><td class="text-right">-${formatINR(r.rebate)}</td></tr>
+  <tr><td>Tax after Rebate</td><td class="text-right">—</td><td class="text-right">—</td><td class="text-right">${formatINR(r.tax)}</td></tr>
+  <tr><td>Cess (4%)</td><td class="text-right">—</td><td class="text-right">—</td><td class="text-right">${formatINR(r.cess)}</td></tr>
+  <tr class="total-row"><td>Total Tax</td><td class="text-right">—</td><td class="text-right">—</td><td class="text-right">${formatINR(r.totalTax)}</td></tr></tbody></table></div></div>`;
+  return h;
+}
 
-        function calculateScenario(basic, daRate, hraRate, taBase, daOnTA, otherAllowance) {
-            const da = basic * (daRate / 100);
-            const hra = basic * (hraRate / 100);
-            const ta = daOnTA ? taBase * (1 + daRate / 100) : taBase;
-            const grossMonthly = basic + da + hra + ta + otherAllowance;
-            const grossAnnual = grossMonthly * 12;
-            const taxableIncome = Math.max(0, grossAnnual - newStdDeduction);
-            const taxResult = calcTaxWithBreakdown(taxableIncome);
-            const netMonthly = grossMonthly - taxResult.totalTax / 12;
-            const netAnnual = netMonthly * 12;
-            return { basic, da, hra, ta, otherAllowance, grossMonthly, grossAnnual, taxableIncome, taxResult, netMonthly, netAnnual };
-        }
+function calculateAll(){
+  const v=id=>parseFloat(document.getElementById(id).value);
+  const basic=v('basicPay')||0,daRate=v('daRate')||0,taBase=v('taAmount')||0;
+  const daOnTA=document.getElementById('daOnTa').classList.contains('active');
+  const other=v('otherAllowance')||0,ff=v('fitmentFactor')||1.62;
+  const pH=v('presentHra')||0,mH=v('mergerHra')||0,fH=v('fitmentHra')||0,inf=v('inflationRate')||0;
 
-        function generateTaxColumnHTML(scenarioName, scenarioData) {
-            const { taxableIncome, taxResult } = scenarioData;
-            let html = `<div class="tax-column">`;
-            html += `<h4>${scenarioName}</h4>`;
-            html += `<div class="table-wrapper"><table>`;
-            html += `<thead><tr><th>Slab</th><th class="text-right">Rate</th><th class="text-right">Taxable</th><th class="text-right">Tax</th></tr></thead><tbody>`;
-            for (let item of taxResult.slabBreakdown) {
-                html += `<tr><td>${item.slab}</td><td class="text-right">${item.rate}</td><td class="text-right">${formatINR(item.taxableAmount)}</td><td class="text-right">${formatINR(item.tax)}</td></tr>`;
-            }
-            html += `<tr><td>Rebate u/s 87A</td><td class="text-right">—</td><td class="text-right">—</td><td class="text-right">-${formatINR(taxResult.rebate)}</td></tr>`;
-            html += `<tr><td>Tax after Rebate</td><td class="text-right">—</td><td class="text-right">—</td><td class="text-right">${formatINR(taxResult.tax)}</td></tr>`;
-            html += `<tr><td>Cess (4%)</td><td class="text-right">—</td><td class="text-right">—</td><td class="text-right">${formatINR(taxResult.cess)}</td></tr>`;
-            html += `<tr class="total-row"><td>Total Tax</td><td class="text-right">—</td><td class="text-right">—</td><td class="text-right">${formatINR(taxResult.totalTax)}</td></tr>`;
-            html += `</tbody></table></div></div>`;
-            return html;
-        }
+  const present=calculateScenario(basic,daRate,pH,taBase,daOnTA,other);
+  const daMerger=calculateScenario(basic*(1+daRate/100),0,mH,taBase,false,other);
+  const fitment=calculateScenario(basic*ff,0,fH,taBase,false,other);
 
-        function calculateAll() {
-            const basicPresent = parseFloat(document.getElementById('basicPay').value) || 0;
-            const daRatePresent = parseFloat(document.getElementById('daRate').value) || 0;
-            const taBase = parseFloat(document.getElementById('taAmount').value) || 0;
-            const daOnTA = document.getElementById('daOnTa').classList.contains('active');
-            const otherAllowance = parseFloat(document.getElementById('otherAllowance').value) || 0;
-            const fitmentFactor = parseFloat(document.getElementById('fitmentFactor').value) || 1.62;
-            const presentHra = parseFloat(document.getElementById('presentHra').value) || 0;
-            const mergerHra = parseFloat(document.getElementById('mergerHra').value) || 0;
-            const fitmentHra = parseFloat(document.getElementById('fitmentHra').value) || 0;
-            const inflationRate = parseFloat(document.getElementById('inflationRate').value) || 0;
+  const f=1+inf/100;
+  const pR=present.netMonthly/f,mR=daMerger.netMonthly/f,fR=fitment.netMonthly/f;
+  const rgM=mR-pR,rgF=fR-pR;
+  const gMm=daMerger.netMonthly-present.netMonthly,gFm=fitment.netMonthly-present.netMonthly;
+  const gMa=daMerger.netAnnual-present.netAnnual,gFa=fitment.netAnnual-present.netAnnual;
+  const cls=x=>x>=0?'text-success':'text-danger',sg=x=>x>=0?'+':'';
+  const cell=x=>`<td class="text-right ${cls(x)}">${sg(x)}${formatINR(x)}</td>`;
+  const row=(l,a,b,c)=>`<tr><td>${l}</td><td class="text-right">${a}</td><td class="text-right">${b}</td><td class="text-right">${c}</td></tr>`;
 
-            // Scenarios
-            const present = calculateScenario(basicPresent, daRatePresent, presentHra, taBase, daOnTA, otherAllowance);
-            const mergedBasic = basicPresent * (1 + daRatePresent / 100);
-            const daMerger = calculateScenario(mergedBasic, 0, mergerHra, taBase, false, otherAllowance);
-            const fitmentBasic = basicPresent * fitmentFactor;
-            const fitment = calculateScenario(fitmentBasic, 0, fitmentHra, taBase, false, otherAllowance);
+  let html=`<div class="card"><div class="card-title"><span class="icon">📋</span> Comparison Summary (₹ per month unless specified)</div>
+  <div class="table-wrapper"><table><thead><tr><th>Component</th><th class="text-right">Present (7th CPC)</th><th class="text-right">DA Merger</th><th class="text-right">Fitment Factor</th></tr></thead><tbody>
+  ${row('Basic Pay',formatINR(present.basic),formatINR(daMerger.basic),formatINR(fitment.basic))}
+  ${row('DA',formatINR(present.da),'₹0','₹0')}
+  ${row('HRA',formatINR(present.hra),formatINR(daMerger.hra),formatINR(fitment.hra))}
+  ${row('Transport Allowance',formatINR(present.ta),formatINR(daMerger.ta),formatINR(fitment.ta))}
+  ${other>0?row('Other Allowances',formatINR(other),formatINR(other),formatINR(other)):''}
+  <tr class="total-row"><td>Gross Monthly</td><td class="text-right">${formatINR(present.grossMonthly)}</td><td class="text-right">${formatINR(daMerger.grossMonthly)}</td><td class="text-right">${formatINR(fitment.grossMonthly)}</td></tr>
+  ${row('Taxable Income (Annual)',formatINR(present.taxableIncome),formatINR(daMerger.taxableIncome),formatINR(fitment.taxableIncome))}
+  ${row('Income Tax (Annual)',formatINR(present.taxResult.totalTax),formatINR(daMerger.taxResult.totalTax),formatINR(fitment.taxResult.totalTax))}
+  <tr class="total-row"><td>Net Monthly Salary</td><td class="text-right">${formatINR(present.netMonthly)}</td><td class="text-right">${formatINR(daMerger.netMonthly)}</td><td class="text-right">${formatINR(fitment.netMonthly)}</td></tr>
+  ${row('Net Annual Salary',formatINR(present.netAnnual),formatINR(daMerger.netAnnual),formatINR(fitment.netAnnual))}
+  ${row(`Real Net Monthly (after ${inf}% inflation)`,formatINR(pR),formatINR(mR),formatINR(fR))}
+  <tr class="total-row"><td>Nominal Gain vs Present (Monthly)</td><td class="text-right">—</td>${cell(gMm)}${cell(gFm)}</tr>
+  <tr><td>Real Gain vs Present (Monthly)</td><td class="text-right">—</td>${cell(rgM)}${cell(rgF)}</tr>
+  <tr><td>Nominal Gain vs Present (Annual)</td><td class="text-right">—</td>${cell(gMa)}${cell(gFa)}</tr>
+  </tbody></table></div></div>
 
-            // Inflation-adjusted real values
-            const inflationFactor = 1 + inflationRate / 100;
-            const presentReal = present.netMonthly / inflationFactor;
-            const daMergerReal = daMerger.netMonthly / inflationFactor;
-            const fitmentReal = fitment.netMonthly / inflationFactor;
+  <div class="card"><div class="card-title"><span class="icon">💡</span> Key Takeaway</div><div class="notice">
+  <strong>DA Merger</strong> net monthly change: <strong>${sg(gMm)}${formatINR(gMm)}</strong> (nominal), <strong>${sg(rgM)}${formatINR(rgM)}</strong> (real) vs present.<br>
+  <strong>Fitment Factor (${ff})</strong> net monthly change: <strong>${sg(gFm)}${formatINR(gFm)}</strong> (nominal), <strong>${sg(rgF)}${formatINR(rgF)}</strong> (real) vs present.<br>
+  <em>All calculations are after income tax under the new regime (FY 2024-25). Inflation rate used: ${inf}%.</em></div></div>
 
-            // Real gains
-            const realGainMerger = daMergerReal - presentReal;
-            const realGainFitment = fitmentReal - presentReal;
+  <div class="card"><div class="card-title"><span class="icon">🧾</span> Income Tax Calculation (New Regime, FY 2024-25)</div>
+  <div class="grid-3-cols">${taxColumn('Present (7th CPC)',present)}${taxColumn('DA Merger',daMerger)}${taxColumn('Fitment Factor',fitment)}</div></div>`;
 
-            // Nominal gains
-            const gainMergerMonthly = daMerger.netMonthly - present.netMonthly;
-            const gainFitmentMonthly = fitment.netMonthly - present.netMonthly;
-            const gainMergerAnnual = daMerger.netAnnual - present.netAnnual;
-            const gainFitmentAnnual = fitment.netAnnual - present.netAnnual;
+  document.getElementById('resultsSection').innerHTML=html;
+}
 
-            let html = '';
+function updateBasicPayFromLevel(){
+  document.getElementById('basicPay').value=payMatrix[document.getElementById('payLevel').value]||56100;
+}
 
-            // Summary card (with inflation)
-            html += `<div class="card">
-                <div class="card-title"><span class="icon">📋</span> Comparison Summary (₹ per month unless specified)</div>
-                <div class="table-wrapper"><table>
-                    <thead><tr><th>Component</th><th class="text-right">Present (7th CPC)</th><th class="text-right">DA Merger</th><th class="text-right">Fitment Factor</th></tr></thead>
-                    <tbody>
-                        <tr><td>Basic Pay</td><td class="text-right">${formatINR(present.basic)}</td><td class="text-right">${formatINR(daMerger.basic)}</td><td class="text-right">${formatINR(fitment.basic)}</td></tr>
-                        <tr><td>DA</td><td class="text-right">${formatINR(present.da)}</td><td class="text-right">₹0</td><td class="text-right">₹0</td></tr>
-                        <tr><td>HRA</td><td class="text-right">${formatINR(present.hra)}</td><td class="text-right">${formatINR(daMerger.hra)}</td><td class="text-right">${formatINR(fitment.hra)}</td></tr>
-                        <tr><td>Transport Allowance</td><td class="text-right">${formatINR(present.ta)}</td><td class="text-right">${formatINR(daMerger.ta)}</td><td class="text-right">${formatINR(fitment.ta)}</td></tr>
-                        ${otherAllowance > 0 ? `<tr><td>Other Allowances</td><td class="text-right">${formatINR(otherAllowance)}</td><td class="text-right">${formatINR(otherAllowance)}</td><td class="text-right">${formatINR(otherAllowance)}</td></tr>` : ''}
-                        <tr class="total-row"><td>Gross Monthly</td><td class="text-right">${formatINR(present.grossMonthly)}</td><td class="text-right">${formatINR(daMerger.grossMonthly)}</td><td class="text-right">${formatINR(fitment.grossMonthly)}</td></tr>
-                        <tr><td>Taxable Income (Annual)</td><td class="text-right">${formatINR(present.taxableIncome)}</td><td class="text-right">${formatINR(daMerger.taxableIncome)}</td><td class="text-right">${formatINR(fitment.taxableIncome)}</td></tr>
-                        <tr><td>Income Tax (Annual)</td><td class="text-right">${formatINR(present.taxResult.totalTax)}</td><td class="text-right">${formatINR(daMerger.taxResult.totalTax)}</td><td class="text-right">${formatINR(fitment.taxResult.totalTax)}</td></tr>
-                        <tr class="total-row"><td>Net Monthly Salary</td><td class="text-right">${formatINR(present.netMonthly)}</td><td class="text-right">${formatINR(daMerger.netMonthly)}</td><td class="text-right">${formatINR(fitment.netMonthly)}</td></tr>
-                        <tr><td>Net Annual Salary</td><td class="text-right">${formatINR(present.netAnnual)}</td><td class="text-right">${formatINR(daMerger.netAnnual)}</td><td class="text-right">${formatINR(fitment.netAnnual)}</td></tr>
-                        <tr><td>Real Net Monthly (after ${inflationRate}% inflation)</td><td class="text-right">${formatINR(presentReal)}</td><td class="text-right">${formatINR(daMergerReal)}</td><td class="text-right">${formatINR(fitmentReal)}</td></tr>
-                        <tr class="total-row"><td>Nominal Gain vs Present (Monthly)</td><td class="text-right">—</td><td class="text-right ${gainMergerMonthly >= 0 ? 'text-success' : 'text-danger'}">${gainMergerMonthly >= 0 ? '+' : ''}${formatINR(gainMergerMonthly)}</td><td class="text-right ${gainFitmentMonthly >= 0 ? 'text-success' : 'text-danger'}">${gainFitmentMonthly >= 0 ? '+' : ''}${formatINR(gainFitmentMonthly)}</td></tr>
-                        <tr><td>Real Gain vs Present (Monthly)</td><td class="text-right">—</td><td class="text-right ${realGainMerger >= 0 ? 'text-success' : 'text-danger'}">${realGainMerger >= 0 ? '+' : ''}${formatINR(realGainMerger)}</td><td class="text-right ${realGainFitment >= 0 ? 'text-success' : 'text-danger'}">${realGainFitment >= 0 ? '+' : ''}${formatINR(realGainFitment)}</td></tr>
-                        <tr><td>Nominal Gain vs Present (Annual)</td><td class="text-right">—</td><td class="text-right ${gainMergerAnnual >= 0 ? 'text-success' : 'text-danger'}">${gainMergerAnnual >= 0 ? '+' : ''}${formatINR(gainMergerAnnual)}</td><td class="text-right ${gainFitmentAnnual >= 0 ? 'text-success' : 'text-danger'}">${gainFitmentAnnual >= 0 ? '+' : ''}${formatINR(gainFitmentAnnual)}</td></tr>
-                    </tbody>
-                </table></div>
-            </div>`;
+function resetAll(){
+  const set=(id,val)=>document.getElementById(id).value=val;
+  set('payLevel','10');updateBasicPayFromLevel();
+  set('daRate',62);set('taAmount',7200);set('otherAllowance',0);set('fitmentFactor',1.62);
+  set('presentHra',27);set('mergerHra',24);set('fitmentHra',24);set('inflationRate',5);
+  document.getElementById('daOnTa').classList.add('active');
+  calculateAll();
+}
 
-            // Key Takeaway
-            html += `<div class="card">
-                <div class="card-title"><span class="icon">💡</span> Key Takeaway</div>
-                <div class="notice">
-                    <strong>DA Merger</strong> gives a net monthly gain of <strong>${formatINR(Math.abs(gainMergerMonthly))}</strong> (nominal) or <strong>${formatINR(Math.abs(realGainMerger))}</strong> (real) compared to present.<br>
-                    <strong>Fitment Factor (${fitmentFactor})</strong> gives a net monthly gain of <strong>${formatINR(Math.abs(gainFitmentMonthly))}</strong> (nominal) or <strong>${formatINR(Math.abs(realGainFitment))}</strong> (real) compared to present.<br>
-                    <em>All calculations are after income tax under the new regime (FY 2024-25). Inflation rate used: ${inflationRate}%.</em>
-                </div>
-            </div>`;
-
-            // Tax Breakdown Card (three columns)
-            html += `<div class="card">
-                <div class="card-title"><span class="icon">🧾</span> Income Tax Calculation (New Regime, FY 2024-25)</div>
-                <div class="notice">The table below shows the slab-wise tax breakdown for each scenario side by side.</div>
-                <div class="grid-3-cols">
-                    ${generateTaxColumnHTML('Present (7th CPC)', present)}
-                    ${generateTaxColumnHTML('DA Merger', daMerger)}
-                    ${generateTaxColumnHTML('Fitment Factor', fitment)}
-                </div>
-                <div class="table-wrapper" style="margin-top:1rem;">
-                    <table>
-                        <thead><tr><th>Slab</th><th class="text-right">Rate</th></tr></thead>
-                        <tbody>
-                            <tr><td>Up to ₹3,00,000</td><td class="text-right">0%</td></tr>
-                            <tr><td>₹3,00,001 – ₹7,00,000</td><td class="text-right">5%</td></tr>
-                            <tr><td>₹7,00,001 – ₹10,00,000</td><td class="text-right">10%</td></tr>
-                            <tr><td>₹10,00,001 – ₹12,00,000</td><td class="text-right">15%</td></tr>
-                            <tr><td>₹12,00,001 – ₹15,00,000</td><td class="text-right">20%</td></tr>
-                            <tr><td>Above ₹15,00,000</td><td class="text-right">30%</td></tr>
-                        </tbody>
-                    </table>
-                </div>
-            </div>`;
-
-            document.getElementById('resultsSection').innerHTML = html;
-
-            // Chart
-            const chartCanvas = document.getElementById('salaryComparisonChart');
-            if (window.salaryChartInstance) window.salaryChartInstance.destroy();
-            window.salaryChartInstance = new Chart(chartCanvas, {
-                type: 'bar',
-                data: {
-                    labels: ['Present (Nominal)', 'Present (Real)', 'DA Merger (Nominal)', 'DA Merger (Real)', 'Fitment (Nominal)', 'Fitment (Real)'],
-                    datasets: [{
-                        label: 'Net Monthly Salary (₹)',
-                        data: [present.netMonthly, presentReal, daMerger.netMonthly, daMergerReal, fitment.netMonthly, fitmentReal],
-                        backgroundColor: ['#3949ab', '#5c6bc0', '#2e7d32', '#66bb6a', '#ff6f00', '#ffa726'],
-                        borderWidth: 2,
-                        borderColor: '#fff'
-                    }]
-                },
-                options: {
-                    responsive: true,
-                    maintainAspectRatio: false,
-                    plugins: {
-                        title: { display: true, text: 'Net Monthly Salary (Nominal vs Real)', font: { size: 14, weight: 'bold' } },
-                        legend: { display: false },
-                        tooltip: { callbacks: { label: (ctx) => formatINR(ctx.parsed.y) } }
-                    },
-                    scales: { y: { ticks: { callback: (val) => formatINR(val) } } }
-                }
-            });
-            document.getElementById('chartCard').style.display = 'block';
-            document.getElementById('resultsSection').scrollIntoView({ behavior: 'smooth' });
-        }
-
-        function updateBasicPayFromLevel() {
-            const level = document.getElementById('payLevel').value;
-            const starting = payMatrix[level]?.starting || 56100;
-            document.getElementById('basicPay').value = starting;
-        }
-
-        function resetAll() {
-            document.getElementById('payLevel').value = '10';
-            updateBasicPayFromLevel();
-            document.getElementById('daRate').value = 62;
-            document.getElementById('taAmount').value = 7200;
-            document.getElementById('daOnTa').classList.add('active');
-            document.getElementById('otherAllowance').value = 0;
-            document.getElementById('fitmentFactor').value = 1.62;
-            document.getElementById('presentHra').value = 27;
-            document.getElementById('mergerHra').value = 24;
-            document.getElementById('fitmentHra').value = 24;
-            document.getElementById('inflationRate').value = 5;
-            calculateAll();
-        }
-
-        function printResult() { window.print(); }
-
-        document.addEventListener('DOMContentLoaded', () => {
-            document.getElementById('payLevel').addEventListener('change', updateBasicPayFromLevel);
-            document.getElementById('daOnTa').addEventListener('click', function() {
-                this.classList.toggle('active');
-                calculateAll();
-            });
-            updateBasicPayFromLevel();
-            calculateAll();
-        });
-
-        document.addEventListener('input', function(e) {
-            if (e.target.closest('.card')) {
-                clearTimeout(window._calcTimeout);
-                window._calcTimeout = setTimeout(calculateAll, 500);
-            }
-        });
-        document.addEventListener('change', function(e) {
-            if (e.target.closest('.card')) calculateAll();
-        });
-    </script>
+document.addEventListener('DOMContentLoaded',()=>{
+  document.getElementById('payLevel').addEventListener('change',()=>{updateBasicPayFromLevel();calculateAll();});
+  document.getElementById('daOnTa').addEventListener('click',function(){this.classList.toggle('active');calculateAll();});
+  document.querySelectorAll('input').forEach(i=>i.addEventListener('input',()=>{
+    clearTimeout(window._t);window._t=setTimeout(calculateAll,400);
+  }));
+  updateBasicPayFromLevel();
+  calculateAll();
+});
+</script>
 </body>
 </html>
